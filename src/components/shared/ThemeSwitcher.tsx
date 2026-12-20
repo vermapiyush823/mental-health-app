@@ -1,83 +1,39 @@
-'use client';
-
-import { useState, useEffect } from 'react';
-import { useTheme } from 'next-themes';
-import { motion, AnimatePresence } from 'framer-motion';
-
-export default function ThemeSwitcher() {
-  const [mounted, setMounted] = useState(false);
-  const { theme, setTheme, resolvedTheme } = useTheme();
-
-  // useEffect only runs on the client, so now we can safely show the UI
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Early return during SSR and initial client render
-  if (!mounted) {
-    return null;
-  }
-
-  // Use resolvedTheme to get the actual theme (accounting for system preference)
-  const currentTheme = resolvedTheme || theme;
-  const isDark = currentTheme === 'dark';
-
+"use client";
+import {
+  MoonIcon,
+  SunIcon,
+  ComputerDesktopIcon,
+} from "@heroicons/react/24/outline";
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
+export default function Appearance({ compact = false }: { compact?: boolean }) {
+  const { theme, setTheme } = useTheme();
+  const [ready, set] = useState(false);
+  useEffect(() => set(true), []);
+  const Icon =
+    !ready || theme === "system"
+      ? ComputerDesktopIcon
+      : theme === "dark"
+        ? MoonIcon
+        : SunIcon;
   return (
-    <div className="flex items-center">
-      <button
-        onClick={() => setTheme(isDark ? 'light' : 'dark')}
-        className={`relative rounded-full p-2 transition-all duration-500 ease-in-out flex items-center justify-center ${
-          isDark 
-            ? 'bg-gradient-to-r from-purple-600/90 to-indigo-700/90 text-purple-100 hover:shadow-purple-500/20 hover:shadow-xl' 
-            : 'bg-gradient-to-r from-indigo-600/90 to-purple-600/90 text-white hover:shadow-indigo-500/20 hover:shadow-xl'
-        }`}
-        aria-label="Toggle dark mode"
+    <>
+      {" "}
+      {compact && (
+        <span className="round" aria-hidden="true">
+          <Icon />
+        </span>
+      )}
+      <select
+        className={compact ? "theme-select" : undefined}
+        aria-label="Appearance"
+        value={ready ? theme : "system"}
+        onChange={(e) => setTheme(e.target.value)}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={isDark ? 'dark' : 'light'}
-            initial={{ y: -20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 20, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="flex items-center justify-center"
-          >
-            {isDark ? (
-              // Sun icon for light mode
-              <svg 
-                xmlns="http://www.w3.org/2000/svg" 
-                fill="none" 
-                viewBox="0 0 24 24" 
-                strokeWidth={1.5} 
-                stroke="currentColor" 
-                className="w-5 h-5"
-              >
-                <path 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round" 
-                  d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" 
-                />
-              </svg>
-            ) : (
-              // Moon icon for dark mode
-              <svg 
-                xmlns="http://www.w3.org/2000/svg" 
-                fill="none" 
-                viewBox="0 0 24 24" 
-                strokeWidth={1.5} 
-                stroke="currentColor" 
-                className="w-5 h-5"
-              >
-                <path 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round" 
-                  d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" 
-                />
-              </svg>
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </button>
-    </div>
+        <option value="system">Follow device</option>
+        <option value="light">Day</option>
+        <option value="dark">Dusk</option>
+      </select>
+    </>
   );
 }

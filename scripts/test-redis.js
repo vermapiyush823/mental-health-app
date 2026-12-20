@@ -10,7 +10,7 @@ if (!REDIS_URL) {
   process.exit(1);
 }
 
-console.log(`🔄 Connecting to Redis at ${REDIS_URL.replace(/\/\/([^:]+):[^@]+@/, '//***:***@')}`);
+console.log('Connecting to Redis');
 
 const redis = new Redis(REDIS_URL);
 
@@ -20,7 +20,7 @@ redis.on('connect', () => {
 });
 
 redis.on('error', (err) => {
-  console.error('❌ Redis connection error:', err);
+  console.error('❌ Redis connection error.');
   process.exit(1);
 });
 
@@ -29,7 +29,7 @@ async function testRedis() {
     // Test basic set/get
     await redis.set('test-key', 'Hello from Mental Health App');
     const value = await redis.get('test-key');
-    console.log('📝 Test value retrieved:', value);
+    console.log('Test read complete');
 
     // Test pub/sub
     const subscriber = redis.duplicate();
@@ -38,7 +38,7 @@ async function testRedis() {
     console.log('🔈 Subscribed to test-channel');
     
     subscriber.on('message', (channel, message) => {
-      console.log(`📨 Received message on ${channel}: ${message}`);
+      console.log('Test message received');
       
       // Clean up and exit after successful test
       setTimeout(async () => {
@@ -58,7 +58,7 @@ async function testRedis() {
     }, 500);
 
   } catch (error) {
-    console.error('❌ Error during Redis test:', error);
+    console.error('❌ Error during Redis test.');
     redis.disconnect();
     process.exit(1);
   }

@@ -21,7 +21,7 @@ async function migratePhoneField() {
 
         console.log(`Migration completed. Updated ${result.modifiedCount} users.`);
     } catch (error) {
-        console.error("Migration failed:", error);
+        console.error("Migration failed.");
     } finally {
         process.exit();
     }

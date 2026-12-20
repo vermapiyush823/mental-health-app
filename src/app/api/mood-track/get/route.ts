@@ -1,16 +1,5 @@
-import { getTodayMoodDetails } from "../../../../../lib/actions/GetMoodDetails";
-import { NextResponse, NextRequest } from "next/server";
-
-export async function GET(request: NextRequest) {
-    const { searchParams } = new URL(request.url);
-    const userId = searchParams.get("userId");
-    console.log("userId", userId);
-
-    if (!userId) {
-        return NextResponse.json({ success: false, error: "User ID is required" });
-    }
-
-    const response = await getTodayMoodDetails(userId);
-    return NextResponse.json(response);
-}
-
+import { route } from "~/lib/auth";
+import { summary, timezone } from "~/lib/actions/GetMoodDetails";
+export const GET = route(async (b, u) =>
+  summary(u.id, timezone(u.zone || b.zone), 30),
+);

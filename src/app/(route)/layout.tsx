@@ -1,31 +1,24 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { DatabaseUnavailable } from "~/lib/mongoose";
+import DatabaseStatus from "@/components/shared/DatabaseStatus";
+import { account } from "~/lib/auth";
 import Header from "@/components/shared/Header";
 import Footer from "@/components/shared/Footer";
-import { getUserId } from "../../../lib/auth";
-
 export default async function Layout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const userId = await getUserId();
-  // Check if the "token" cookie exists
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token");
-  if (!token) {
-    // Redirect to the sign-in page if the token is missing
-    redirect("/sign-in");
+  try {
+    if (!(await account())) redirect("/sign-in");
+  } catch (error) {
+    if (!(error instanceof DatabaseUnavailable)) throw error;
+    return <DatabaseStatus message={error.publicMessage} />;
   }
-
   return (
-    <div className="flex flex-col min-h-screen">
-      <Header 
-        userId={userId}
-      />
-      <main className="flex-1">
-        {children}
-      </main>
+    <div className="shell">
+      <Header />
+      <main>{children}</main>
       <Footer />
     </div>
   );

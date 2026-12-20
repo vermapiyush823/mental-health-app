@@ -1,11 +1,9 @@
-import ThemeSwitcher from "@/components/shared/ThemeSwitcher"
-
-const AuthLayout = ({ children }: { children: React.ReactNode }) => {
+import Header from "@/components/shared/Header";
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="h-full flex items-center justify-center">
-      {children}
-    </div>
-  )
+    <>
+      <Header auth />
+      <main>{children}</main>
+    </>
+  );
 }
-
-export default AuthLayout

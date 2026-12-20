@@ -1,103 +1,104 @@
-import { connectToDatabase } from "../mongoose";
-import CommunityChat from "../../database/models/community_chat";
+import { limit } from "../limits";
+import mongoose from "mongoose";
+import Messages from "../../database/models/community_chat";
 import User from "../../database/models/user";
-
-// Get all community chat messages (with pagination)
-export async function getCommunityMessages(limit: number = 20, skip: number = 0) {
-  try {
-    await connectToDatabase();
-    
-    // Ensure reasonable limits to prevent timeouts
-    const safeLimit = Math.min(limit, 30);
-    
-    // Projection to select only needed fields (optimization)
-    const projection = {
-      userId: 1,
-      username: 1,
-      message: 1,
-      createdAt: 1
-    };
-    
-    // Use a time-boxed query approach with lean() for better performance
-    const query = CommunityChat.find({}, projection)
-      .sort({ createdAt: -1 })
-      .limit(safeLimit)
-      .skip(skip)
-      .lean();
-      
-    // Set a timeout on the MongoDB query itself
-    const messages = await query.maxTimeMS(5000).exec();
-    
-    // Return the messages in chronological order (oldest first)
-    return messages.reverse();
-  } catch (error) {
-    console.error("Error getting community messages:", error);
-    
-    // Add specific handling for common MongoDB errors
-    if (error instanceof Error && (error.name === 'MongooseError' || error.name === 'MongoServerError')) {
-      // If this is a MongoDB timeout error, provide a clearer message
-      if ((error as any).code === 50 || error.message.includes('timed out')) {
-        throw new Error('Database query timed out. The collection may be too large or server is busy.');
+import { route, check, field, identifier } from "../auth";
+import { broadcast, stream } from "../communityChat";
+const Report =
+  mongoose.models.Report ||
+  mongoose.model(
+    "Report",
+    new mongoose.Schema(
+      { _id: String, messageId: String, reviewer: String, status: String },
+      { timestamps: true },
+    ),
+  );
+export function community(action: string) {
+  return route(async (b, u, req) => {
+    const reviewers = (process.env.REVIEWER_IDS || "")
+      .split(",")
+      .filter((id) => /^[a-f0-9]{24}$/.test(id));
+    const reviewer = reviewers.includes(u.id);
+    if (action === "sse") return stream(req);
+    if (action === "get") {
+      const limit = Math.min(200, Math.max(15, Number(b.limit) || 30));
+      const messages = await Messages.find({ userId: { $nin: u.muted || [] } })
+        .sort({ createdAt: -1 })
+        .limit(limit)
+        .lean();
+      const queue = reviewer
+        ? await Report.find({ reviewer: u.id, status: "open" }).lean()
+        : [];
+      const flagged = await Messages.find({
+        _id: { $in: queue.map((q) => q.messageId) },
+      })
+        .select("message")
+        .lean();
+      return {
+        messages: messages
+          .reverse()
+          .map((m) => ({ ...m, own: m.userId === u.id })),
+        muted: u.muted,
+        reporting: !!reviewers.length,
+        queue: queue.map((q) => ({
+          id: q._id,
+          text: flagged.find((m) => String(m._id) === q.messageId)?.message,
+        })),
+      };
+    }
+    if (action === "add") {
+      await limit("community:" + u.id, 30);
+      if (b.mute || b.unmute) {
+        const id = identifier(b.mute || b.unmute);
+        await User.updateOne(
+          { _id: u.id },
+          b.mute ? { $addToSet: { muted: id } } : { $pull: { muted: id } },
+        );
+        return;
       }
-      
-      // If this is the memory limit error we saw before
-      if ((error as any).code === 292 || error.message.includes('Sort exceeded memory limit')) {
-        throw new Error('Database sort operation exceeded memory limits. Try fetching fewer messages.');
+      if (b.report) {
+        const id = identifier(b.report);
+        check(reviewers.length && (await Messages.exists({ _id: id })));
+        const receipt = id + "-" + u.id;
+        await Report.updateOne(
+          { _id: receipt },
+          {
+            $setOnInsert: {
+              messageId: id,
+              reviewer:
+                reviewers[parseInt(id.slice(-6), 16) % reviewers.length],
+              status: "open",
+            },
+          },
+          { upsert: true },
+        );
+        return { receipt };
       }
-    }
-    
-    throw error;
-  }
-}
-
-// Add a new message to the community chat
-export async function addCommunityMessage(userId: string, message: string) {
-  try {
-    await connectToDatabase();
-    
-    // Get user details to attach to message
-    const user = await User.findById(userId);
-    if (!user) {
-      throw new Error("User not found");
-    }
-    
-    // Create new message
-    const newMessage = await CommunityChat.create({
-      userId,
-      username: user.name || "Anonymous",
-      message
-    });
-    
-    return newMessage;
-  } catch (error) {
-    console.error("Error adding community message:", error);
-    throw error;
-  }
-}
-
-// Delete a message (only by the user who created it)
-export async function deleteMessage(userId: string, messageId: string) {
-  try {
-    await connectToDatabase();
-    
-    // Find message
-    const message = await CommunityChat.findById(messageId);
-    
-    if (!message) {
-      throw new Error("Message not found");
-    }
-    
-    // Check ownership
-    if (message.userId !== userId) {
-      throw new Error("Not authorized to delete this message");
-    }
-    
-    // Delete message
-    await CommunityChat.findByIdAndDelete(messageId);
-    
-    return { success: true };
-  } catch (error) {
-    console.error("Error deleting community message:", error);
-    throw error;
-  }
+      if (b.resolve) {
+        check(reviewer, "Access denied.", 403);
+        const ticket = await Report.findOne({
+          _id: field(b.resolve),
+          reviewer: u.id,
+          status: "open",
+        });
+        check(ticket);
+        if (b.remove === true)
+          await Messages.deleteOne({ _id: ticket.messageId });
+        ticket.status = "closed";
+        await ticket.save();
+      } else
+        await Messages.create({
+          userId: u.id,
+          username: u.name,
+          message: field(b.message, 1500),
+        });
+    } else
+      check(
+        (await Messages.deleteOne({ _id: identifier(b.id), userId: u.id }))
+          .deletedCount,
+        "Post unavailable.",
+        404,
+      );
+    broadcast();
+  });
 }

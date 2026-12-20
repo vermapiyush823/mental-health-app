@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revibe · Design studio</title>
+<style>
+@font-face{font-family:Geist;font-weight:100 900;src:url("node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2")}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Geist,system-ui,sans-serif;background:var(--bg);color:var(--ink);--bg:#f7f8fc;--paper:#fff;--ink:#26263a;--sub:#696980;--stroke:#e6e6ee;--accent:#6653b8;--soft:#eeeaff;--hero:#ebe7ff;--breathe:#dff2e9;--forest:#245f52;--radius:26px;--shade:0 5px 24px #41406206}
+body[data-style="2"]{--bg:#fffaf4;--accent:#974827;--soft:#ffe6d3;--hero:#ffe5cf;--ink:#412f2e;--sub:#79645b;--stroke:#efe4db;--radius:36px;--breathe:#ece6ff;--forest:#554381}
+body[data-style="3"]{--bg:#edf3ef;--accent:#246658;--ink:#183f38;--sub:#546e67;--soft:#d9eee5;--stroke:#dce6e0;--hero:#fff;--radius:22px;--breathe:#244f48;--forest:#effff5}
+body.dark[data-style]{color-scheme:dark;--bg:#15181e;--paper:#20242c;--hero:#292b3d;--ink:#f6f6fb;--sub:#c1c1cf;--accent:#c9bcff;--soft:#39354e;--stroke:#343845;--breathe:#26453c;--forest:#dafbed}
+h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.045em;font-weight:590;line-height:1.15}h1{font-size:clamp(32px,3vw,44px)}h2{font-size:clamp(26px,2.5vw,38px)}h3{font-size:22px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent;min-height:44px;display:inline-flex;justify-content:center;align-items:center;gap:9px;font-size:14px;font-weight:550;padding:8px 15px;border-radius:15px;transition:transform .18s}
+button:hover{background:var(--soft)}button:active{transform:scale(.98)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button svg,.logo svg,.tag svg{width:21px;height:21px;flex:none}button:disabled{opacity:.6;cursor:default}
+.row,.tag,.logo,nav,header,.switch,.tools{display:flex;align-items:center;gap:12px}
+.row,header{justify-content:space-between}.tag{font-size:13px;font-weight:550;gap:7px;color:var(--sub)}.tag svg{width:17px}
+.studio{display:flex;justify-content:center;align-items:center;gap:24px;padding:9px;background:#252636;color:white;font-size:12px;letter-spacing:.035em}
+.switch{gap:4px}.switch button{min-height:36px;padding:6px 16px;font-size:13px;color:#dfdeec;border-radius:10px}
+.switch button[aria-pressed=true]{background:white;color:#252636}.switch button:hover{background:#414154}
+.app{max-width:1590px;margin:auto;display:grid;grid-template-columns:224px minmax(0,1fr);min-height:calc(100vh - 54px)}
+aside{display:flex;flex-direction:column;gap:46px;background:var(--paper);padding:34px 20px;border-right:1px solid var(--stroke)}
+.logo{font-size:26px;letter-spacing:-1.4px;font-weight:690;gap:9px;padding-left:12px}.logo svg{width:36px;height:36px;color:var(--accent)}
+nav{flex-direction:column;gap:8px}nav button{width:100%;justify-content:flex-start;padding:14px 16px;gap:13px;font-size:15px;color:var(--sub);white-space:nowrap}nav button[aria-current]{background:var(--soft);color:var(--accent)}
+aside small{margin-top:auto;color:var(--sub);padding:12px}
+main{width:100%;max-width:1220px;margin:0 auto;padding:36px clamp(24px,4vw,66px) 40px;min-width:0}
+header{margin-bottom:28px}header .tag{margin-bottom:6px}
+.icon{padding:0;border:1px solid var(--stroke);width:44px;height:44px;background:var(--paper);border-radius:50%}
+.tools{gap:10px}.tools button:last-child{background:var(--soft);color:var(--accent);border-color:transparent}
+.layout{display:grid;grid-template-columns:1.22fr 1fr;gap:22px;grid-template-areas:"hero hero" "week week" "goals rest"}
+article,.hero,dialog{position:relative;padding:26px 30px;border-radius:var(--radius);overflow:hidden;min-width:0;background:var(--paper);box-shadow:var(--shade);border:1px solid var(--stroke)}
+.hero{grid-area:hero;padding:34px 40px;background:var(--hero);border:none;isolation:isolate}
+.land{position:absolute;right:0;bottom:-1px;width:52%;z-index:-1;pointer-events:none}
+.hero .tag{color:var(--accent);margin-bottom:12px}
+.moods{display:flex;gap:12px;margin:22px 0 18px;width:min(100%,460px)}
+.moods button{flex:1;min-width:0;flex-direction:column;gap:6px;padding:10px 2px;background:color-mix(in srgb,var(--paper) 73%,transparent);border:2px solid transparent;border-radius:20px;font-size:13px}
+.moods button:hover{transform:translateY(-4px);background:var(--paper)}
+.moods button[aria-pressed=true]{border-color:var(--accent);background:var(--paper)}
+.moods svg{width:clamp(40px,4vw,56px);height:auto}
+.primary{background:var(--ink);color:var(--paper);padding:12px 22px;border-radius:40px}.primary:hover{background:var(--accent);color:var(--paper)}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.actions .primary{min-width:157px}
+.week{grid-area:week;display:flex;align-items:center;gap:32px}
+.days{display:flex;justify-content:space-between;gap:5px;flex:1}
+.days button{flex-direction:column;gap:5px;padding:6px 10px;flex:1;max-width:66px;font-size:12px;color:var(--sub)}
+.days b{font-weight:600;font-size:17px;color:var(--ink)}.days i{display:block;width:6px;height:6px;border-radius:50%;background:var(--stroke)}
+.days button:last-child{background:var(--soft);color:var(--accent)}.days button:last-child b{color:inherit}
+.days svg{width:20px;height:20px}.week p,.goals p,dialog p{color:var(--sub);margin-top:7px;font-size:14px}
+.goals{grid-area:goals}.rest{grid-area:rest;background:var(--breathe);color:var(--forest);border:0;min-height:218px;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:15px;isolation:isolate}
+.rest .tag{color:inherit}.rest h3{font-size:26px}.rest button{border-radius:40px;background:var(--forest);color:var(--breathe);padding-inline:20px}
+.flower{width:54%;position:absolute;right:-8%;top:50%;transform:translateY(-50%);z-index:-1}
+.goals .icon{background:var(--soft);color:var(--accent);border:0}
+.goal{display:flex;align-items:center;width:100%;border-bottom:1px solid var(--stroke);padding:10px 0;gap:12px;overflow-wrap:anywhere}.goal input{width:21px;height:21px;flex:none;accent-color:var(--accent)}.goal input:checked+span{text-decoration:line-through;color:var(--sub)}
+.empty{padding:14px 0 6px}.empty button{margin-top:18px;color:var(--accent);background:var(--soft)}
+dialog{width:min(92%,450px);color:var(--ink);padding:28px;max-height:90dvh;overflow:auto}
+dialog::backdrop{background:#15142975;backdrop-filter:blur(5px)}
+dialog form{display:grid;gap:14px;margin-top:18px}input[type=text]{padding:13px;border:1px solid var(--sub);border-radius:12px;background:var(--bg);width:100%;margin-top:6px}
+#detail{margin-top:14px}#detail button{margin-top:14px}#detail .flower{position:static;transform:none;display:block;margin:18px auto;width:150px;color:var(--accent)}
+#detail li{margin-bottom:10px}#detail ul{padding-left:20px}.botany{display:none}
+[data-style="2"] .app{display:block}
+[data-style="2"] aside{flex-direction:row;align-items:center;justify-content:space-between;padding:17px 5%;background:transparent;border:0;gap:12px}
+[data-style="2"] aside small{display:none}
+[data-style="2"] nav{flex-direction:row}
+[data-style="2"] nav button{width:auto;padding:10px 13px;border-radius:32px}
+[data-style="2"] main{padding-top:8px}
+[data-style="2"] header h1{display:none}
+[data-style="2"] header{margin-bottom:16px}
+[data-style="2"] .hero{text-align:center;padding:44px 16px}
+[data-style="2"] .hero :is(.tag,.actions,.moods){justify-content:center;margin-inline:auto}
+[data-style="2"] .hero h2{font-size:clamp(35px,4.1vw,58px);letter-spacing:-.055em}
+[data-style="2"] .land,[data-style="3"] .land{display:none}
+[data-style="2"] .botany{display:block;position:absolute;bottom:-3px;width:24%;left:-1%;z-index:-1}
+[data-style="2"] .botany.right{left:auto;right:-1%;transform:scaleX(-1);width:21%}
+[data-style="2"] .moods{width:min(100%,535px)}
+[data-style="2"] .moods button{background:transparent}
+[data-style="2"] .moods button[aria-pressed=true]{background:var(--paper)}
+[data-style="2"] .moods svg{width:min(7vw,76px)}
+[data-style="2"] .layout{grid-template-areas:"hero hero" "rest goals" "week week";grid-template-columns:1fr 1fr}
+[data-style="3"] .layout{grid-template-areas:"hero rest" "week goals";grid-template-columns:1.2fr 1fr}
+[data-style="3"] .week{display:block}
+[data-style="3"] .week .days{margin-top:24px}
+[data-style="3"] .days button{padding:10px 2px}
+[data-style="3"] .hero{padding:30px}
+[data-style="3"] .hero h2{max-width:330px;font-size:42px}
+[data-style="3"] .hero .moods{gap:4px}
+[data-style="3"] .moods button{background:var(--bg)}
+[data-style="3"] .rest{justify-content:flex-end;min-height:390px;padding:32px}
+[data-style="3"] .rest .flower{top:16%;right:-4%;width:78%}
+[data-style="3"] .rest h3{font-size:34px}
+[data-style="3"] aside{background:transparent}
+[data-style="3"] nav button[aria-current]{background:var(--paper)}
+@media(max-width:1120px){.app{grid-template-columns:185px minmax(0,1fr)}aside{padding:30px 12px}main{padding:26px}.hero{padding:28px}.land{width:42%}.week{gap:16px}.moods{gap:6px;max-width:405px}.rest h3{max-width:60%}.days button{padding:6px 2px}}
+@media(max-width:960px){
+body[data-style] .app{display:block}
+body[data-style] aside{border:0;padding:16px 24px;background:transparent;gap:14px;flex-direction:row;align-items:center;justify-content:space-between}
+aside small,nav button svg{display:none}
+body[data-style] nav{flex-direction:row;gap:3px}
+body[data-style] nav button{width:auto;font-size:13px;padding:9px}
+main{padding-top:8px}
+.logo{padding:0}
+body[data-style] .layout{gap:16px}
+body[data-style="3"] .layout{grid-template-columns:1fr .8fr}
+body[data-style="3"] .hero{padding:20px}
+body[data-style="3"] .hero h2{font-size:33px}
+body[data-style="3"] .rest h3{font-size:26px;max-width:100%}
+body[data-style="3"] .rest{padding:22px;min-height:342px}
+}
+@media(max-width:740px){
+.studio{padding:7px 2px}.studio>span{display:none}.switch button{font-size:12px;padding:6px 12px}
+body[data-style] aside{padding:15px 16px}
+body[data-style] nav{position:fixed;inset:auto 0 0 0;background:var(--paper);z-index:4;padding:8px 5px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--stroke);justify-content:space-around}
+body[data-style] nav button{display:flex;flex-direction:column;gap:4px;font-size:11px;padding:6px 9px;border-radius:14px}
+nav button svg{display:block}.tools{position:absolute;right:16px;top:62px}
+main,[data-style="2"] main{padding:6px 15px 112px}
+body[data-style] .layout{grid-template-columns:1fr;grid-template-areas:"hero" "week" "rest" "goals"}
+body[data-style="2"] .layout{grid-template-areas:"hero" "goals" "rest" "week"}
+body[data-style="3"] .layout{grid-template-areas:"hero" "rest" "week" "goals"}
+header{margin:2px 2px 16px}header h1{font-size:30px}.hero,article{padding:22px 18px}
+.hero{padding-bottom:105px}.land{width:240px;right:-10px}
+.hero h2{font-size:27px;max-width:320px}.moods{width:100%;margin-top:18px;gap:4px}
+body[data-style] .moods button{font-size:11px;gap:5px;border-radius:14px;padding:9px 0}
+body[data-style] .moods svg{width:min(10vw,45px)}
+.actions{gap:2px}.actions button{padding-inline:12px;font-size:13px}.actions .primary{min-width:134px}
+.week{display:block}.days{margin-top:14px}.days b{font-size:15px}.days button{font-size:11px}
+[data-style="2"] .hero{padding:30px 12px 94px}[data-style="2"] .hero h2{margin:auto}
+[data-style="2"] .botany,[data-style="2"] .botany.right{width:91px}
+body[data-style="3"] .rest{min-height:194px}
+body[data-style="3"] .rest .flower{width:52%;top:50%}
+body[data-style="3"] .rest h3{max-width:58%}
+.rest{min-height:188px}.rest .flower{width:48%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body data-style="1">
+<div class="studio"><span>REVIBE &nbsp; / &nbsp; DESIGN PREVIEW</span><div class="switch" aria-label="Design options"><button data-id="1">01 &nbsp; Iris</button><button data-id="2">02 &nbsp; Apricot</button><button data-id="3">03 &nbsp; Grove</button></div></div>
+<div class="app"><aside>
+<div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor"><path d="M19 36C6 35 1 27 3 15q15 0 16 21"/><path d="M21 36q1-20 16-21 3 19-16 21" opacity=".68"/><path d="M20 24Q8 11 20 2q12 10 0 22"/></g></svg>Revibe</div>
+<nav aria-label="Preview"><button aria-current="page" data-action="home"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"></path></svg>Today</button><button data-action="history"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"></path></svg>Trends</button><button data-action="goals"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path></svg>Goals</button><button data-action="rest"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z"></path></svg>Pause</button><button data-action="support"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"></path></svg>Support</button></nav>
+<small>Interactive preview<br>Changes stay here until you reload.</small></aside>
+<main>
+<header><div><div class="tag"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z"></path></svg><span id="date"></span></div><h1 id="greeting">Your space</h1></div><div class="tools"><button class="icon" id="mode" aria-label="Switch appearance"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"></path></svg></button><button class="icon" aria-label="Preview settings" data-action="settings"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75"></path></svg></button></div></header>
+<div class="layout">
+<section class="hero" id="check">
+<svg class="land" aria-hidden="true" viewBox="0 0 570 365" fill="none">
+<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffebbd"/><stop offset="1" stop-color="#ffafa2"/></linearGradient><linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#a195db"/><stop offset="1" stop-color="#65549f"/></linearGradient><filter id="texture"><feTurbulence baseFrequency=".51" numOctaves="3" stitchTiles="stitch"/></filter><clipPath id="cut"><path d="M0 365Q120 361 192 277Q273 177 348 190L570 120V365Z"/></clipPath></defs>
+<g stroke="#fff" stroke-opacity=".55"><circle cx="379" cy="170" r="139"/><circle cx="379" cy="170" r="119"/></g>
+<circle cx="379" cy="170" r="91" fill="url(#sun)"/>
+<path d="M102 337Q173 199 297 199T570 108V365H102" fill="#c4b9ee"/>
+<path d="M0 365Q116 364 196 278T356 210Q414 228 483 172T570 128V365Z" fill="url(#ridge)"/>
+<path d="M0 365Q81 362 171 309T331 252T570 213V365" fill="#7866b5"/>
+<path d="M312 255Q493 266 319 288T383 365H525Q283 322 413 296T312 255" fill="#e0d4ff"/>
+<path d="M570 204Q472 221 452 289T346 365H570Z" fill="#4d4489"/>
+<path d="M25 365Q181 349 218 303T325 267Q195 310 306 365" fill="#554887"/>
+<g clip-path="url(#cut)" opacity=".13"><path filter="url(#texture)" fill="white" d="M0 100H570V365H0Z"/></g>
+<g stroke="#554887" stroke-width="2" stroke-linecap="round"><path d="M199 121q12-1 17 8 2-11 15-14M248 89q9 0 12 6 2-9 13-10M169 98q8 0 10 5 1-7 9-9"/></g>
+<g fill="#403771" id="trees"></g>
+<path fill="#fff" d="M479 48q1 12 11 12-10 0-11 13-1-13-12-13 11 0 12-12M144 178q0 10 9 10-9 0-9 10-1-10-10-10 9 0 10-10"/>
+</svg>
+<div id="plants"></div>
+<div class="tag"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"></path></svg>Daily check-in</div>
+<h2 id="prompt">How are you feeling?</h2>
+<div class="moods" aria-label="Choose your mood"></div>
+<div class="actions"><button class="primary" id="save">Check in <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"></path></svg></button><button data-action="note"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"></path></svg>Add a note</button></div>
+<div id="feedback" role="status"></div>
+</section>
+<article class="week"><div><h3>This week</h3><p id="coverage"></p></div><div class="days"></div></article>
+<article class="goals" id="goals"><div class="row"><h3>Small steps</h3><button class="icon" data-action="add" aria-label="Add a goal"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path></svg></button></div><div id="list"></div></article>
+<article class="rest"><div class="tag"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path></svg>1 minute</div><h3>Room to breathe</h3><button data-action="rest"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z"></path></svg>Start a pause</button><div id="art"></div></article>
+</div></main></div>
+<dialog aria-labelledby="title"><div class="row"><h3 id="title"></h3><button class="icon" id="close" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"></path></svg></button></div><div id="detail"></div></dialog>
+<script>
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const now=new Date(), dates=Array.from({length:7},(_,i)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i))
+const dateLabel=d=>d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})
+$('#date').textContent=dateLabel(now)
+const greeting=now.getHours()<12?'Good morning':now.getHours()<17?'Good afternoon':'Good evening'
+const labels=['Very low','Low','Okay','Good','Great']
+const colors=['#b4b9f1','#a5d6ef','#ffd697','#a5dcc0','#ffaea0']
+const faces=['M25 43Q32 34 39 43','M26 42Q32 37 38 42','M26 40H38','M24 38Q32 48 40 38','M23 37Q32 52 41 37']
+function face(i){
+ const shapes=['<rect x="4" y="6" width="56" height="52" rx="19"/>','<path d="M32 3Q50 3 58 28T32 60Q2 61 4 36T32 3"/>','<circle cx="32" cy="32" r="29"/>','<path d="M32 8C50-5 66 17 56 32C67 52 47 66 32 56C15 68-3 47 8 32C-3 15 17-4 32 8"/>','<path d="M22 10Q32-8 42 10Q62 5 55 24Q72 35 54 43Q57 63 39 55Q26 70 19 52Q-2 54 9 37Q-5 22 14 20Q10 8 22 10"/>']
+ return '<svg aria-hidden="true" viewBox="0 0 64 64" fill="'+colors[i]+'">'+shapes[i]+'<g stroke="#383043" stroke-linecap="round" stroke-width="3" fill="none"><path d="'+(i===4?'M17 30q4-8 9 0M38 30q4-8 9 0':'M22 27v3M42 27v3')+'"/><path d="'+faces[i]+'"/></g><g fill="#dd6b65" opacity=".35"><ellipse cx="15" cy="36" rx="5" ry="2.6"/><ellipse cx="49" cy="36" rx="5" ry="2.6"/></g></svg>'
+}
+const flower='<svg viewBox="-110 -110 220 220" class="flower" aria-hidden="true">'+Array.from({length:12},(_,i)=>'<ellipse cx="0" cy="-43" rx="31" ry="58" transform="rotate('+i*30+')" fill="currentColor" fill-opacity=".085" stroke="currentColor" stroke-opacity=".35"/>').join('')+'<circle r="22" fill="#ffce91"/></svg>'
+$('#art').innerHTML=flower
+$('#trees').innerHTML=[[534,234,1.4],[506,266,1.05],[557,288,1.8],[475,314,1.1],[220,347,.82],[193,360,.7],[246,323,.63]].map(([x,y,k])=>'<path transform="translate('+x+' '+y+') scale('+k+')" d="M0-61L-11-36H-6L-16-20H-9L-20 0H20L9-20H16L6-36H11Z"/>').join('')
+function plant(side){
+ return '<svg class="botany '+side+'" viewBox="0 0 240 320" aria-hidden="true"><g fill="none" stroke="#37685c" stroke-width="3"><path d="M72 327Q31 199 111 100M105 325Q92 254 161 199M66 274L8 170"/></g><path fill="#6ca48b" d="M66 249Q11 235 6 146Q81 172 66 249M65 284Q81 191 140 185Q126 257 65 284M121 270Q157 216 227 225Q190 285 121 270"/><path fill="#315f54" d="M62 207Q13 148 48 85Q85 128 62 207M65 323Q44 250-25 241V323M100 325Q142 270 197 304L178 325"/><g transform="translate(111 96)" fill="'+(side?'#bc99dd':'#fa8865')+'">'+Array.from({length:8},(_,i)=>'<ellipse cy="-24" rx="15" ry="28" transform="rotate('+45*i+')"/>').join('')+'<circle r="19" fill="#ffd775"/></g><circle cx="162" cy="198" r="23" fill="#f3ab46"/><circle cx="32" cy="43" r="10" fill="#fff8df"/></svg>'
+}
+$('#plants').innerHTML=plant('')+plant('right')
+let choice=null,saved=null,note='',goals=[],timer
+function design(id){
+ document.body.dataset.style=id
+ all('.switch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))
+ $('#greeting').textContent=id==='3'?'Today’s overview':greeting
+}
+all('.switch button').forEach(b=>b.onclick=()=>{design(b.dataset.id);location.hash=b.dataset.id})
+function fromHash(){design(['1','2','3'].includes(location.hash.slice(1))?location.hash.slice(1):'1')}
+window.onhashchange=fromHash;fromHash()
+$('#mode').onclick=()=>{$('#mode').innerHTML=document.body.classList.toggle('dark')?'<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"></path></svg>':'<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"></path></svg>'}
+$('.moods').innerHTML=labels.map((l,i)=>'<button aria-pressed="false">'+face(i)+l+'</button>').join('')
+all('.moods button').forEach((b,i)=>b.onclick=()=>{
+ choice=i;all('.moods button').forEach(x=>x.setAttribute('aria-pressed',x===b))
+ $('#prompt').textContent='How are you feeling?'
+ $('#feedback').textContent=''
+ $('#save').textContent=saved===null?'Save check-in':'Update check-in'
+})
+function week(){
+ $('#coverage').textContent=saved===null?'No check-ins yet':'1 of 7 days recorded'
+ $('.days').innerHTML=dates.map((d,i)=>'<button aria-label="'+dateLabel(d)+' · '+(i===6&&saved!==null?labels[saved]:'No entry')+'">'+d.toLocaleDateString('en',{weekday:'short'})+'<b>'+d.getDate()+'</b>'+(i===6&&saved!==null?face(saved):'<i></i>')+'</button>').join('')
+ all('.days button').forEach((b,i)=>b.onclick=()=>openPanel(dateLabel(dates[i]),i===6&&saved!==null?labels[saved]+(note?' · '+note:''):'No check-in recorded.'))
+}
+$('#save').onclick=()=>{
+ if(choice===null){$('#feedback').textContent='Choose a mood above to check in.';$('.moods button').focus();return}
+ if(saved===choice){$('.moods button[aria-pressed=true]').focus();$('#feedback').textContent='Select another mood to edit.';return}
+ saved=choice;$('#prompt').textContent='Today you chose “'+labels[saved]+'”'
+ $('#save').textContent='Edit check-in';week()
+ $('#feedback').textContent='Saved in this preview only.'
+}
+const modal=$('dialog'),detail=$('#detail')
+function openPanel(title,text){
+ $('#title').textContent=title;detail.replaceChildren()
+ if(text){const p=document.createElement('p');p.textContent=text;detail.append(p)}
+ if(!modal.open)modal.showModal()
+}
+$('#close').onclick=()=>modal.close()
+modal.onclose=()=>clearInterval(timer)
+function editor(isGoal){
+ openPanel(isGoal?'Add a small step':'A note for today','Only visible in this preview. Reloading clears your entries.')
+ detail.insertAdjacentHTML('beforeend','<form><label>'+(isGoal?'What would you like to do?':'What’s on your mind?')+'<input type="text" maxlength="160" '+(isGoal?'required':'')+'></label><button class="primary">Done</button></form>')
+ const input=$('dialog input');input.value=isGoal?'':note;input.focus()
+ $('dialog form').onsubmit=e=>{e.preventDefault();if(isGoal){if(!input.value.trim())return;goals.push({text:input.value.trim(),done:false});renderGoals()}else{note=input.value.trim();$('[data-action="note"]').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"></path></svg>'+(note?'Edit note':'Add a note')}
+ modal.close()}
+}
+function renderGoals(){
+ const list=$('#list')
+ if(!goals.length){list.innerHTML='<div class="empty"><p>Choose one small thing to make time for today.</p><button>Create your first goal <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"></path></svg></button></div>';$('#list button').onclick=()=>editor(true);return}
+ list.innerHTML='<p>'+goals.filter(g=>g.done).length+' of '+goals.length+' complete</p>'
+ goals.forEach(g=>{const label=document.createElement('label');label.className='goal'
+ label.innerHTML='<input type="checkbox"><span></span>';label.lastChild.textContent=g.text
+ label.firstChild.checked=g.done;label.firstChild.onchange=()=>{g.done=label.firstChild.checked;$('#list p').textContent=goals.filter(x=>x.done).length+' of '+goals.length+' complete'}
+ list.append(label)})
+}
+function pause(){
+ openPanel('A minute for yourself','Breathe at your own pace.')
+ detail.insertAdjacentHTML('beforeend',flower+'<div style="text-align:center"><h3></h3><button>Finish early</button></div>')
+ const end=Date.now()+60000
+ function tick(){const left=Math.max(0,Math.ceil((end-Date.now())/1000));$('#detail h3').textContent=left?left+' seconds left':'Pause complete';if(!left){clearInterval(timer);$('#detail button').textContent='Done'}}
+ tick();timer=setInterval(tick,250);$('#detail button').onclick=()=>modal.close()
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#detail svg').animate([{transform:'scale(.7)'},{transform:'scale(1)'},{transform:'scale(.7)'}],{duration:10000,iterations:6,easing:'ease-in-out'})
+}
+const actions={
+ home:()=>window.scrollTo(0,0),goals:()=>{$('#goals').scrollIntoView({block:'center'});$('[data-action="add"]').focus()},
+ add:()=>editor(true),note:()=>editor(false),rest:pause,
+ history:()=>{openPanel('Last seven days',$('#coverage').textContent);detail.insertAdjacentHTML('beforeend','<ul>'+dates.map((d,i)=>'<li>'+dateLabel(d)+' · '+(i===6&&saved!==null?labels[saved]:'No entry')+'</li>').join('')+'</ul>')},
+ support:()=>{openPanel('Reach out','Preview a message to someone you trust. Nothing will be sent.');detail.insertAdjacentHTML('beforeend','<form><label>Message<input type="text" value="Could we talk when you have a moment?"></label><button class="primary">Close preview</button></form>');$('dialog form').onsubmit=e=>{e.preventDefault();modal.close()}},
+ settings:()=>{openPanel('Preview settings','Compare layouts using the top bar. Your check-in, notes and goals stay in this tab until you reload.');detail.insertAdjacentHTML('beforeend','<button class="primary">Switch appearance</button>');$('#detail button').onclick=()=>$('#mode').click()}
+}
+all('[data-action]').forEach(b=>b.onclick=actions[b.dataset.action])
+renderGoals();week()
+</script></body></html>

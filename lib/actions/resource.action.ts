@@ -1,208 +1,75 @@
-import { connectToDatabase } from "../mongoose";
-import ResourceModel from "../../database/models/resource";
-
-export async function getAllResources() {
-  try {
-    await connectToDatabase();
-    
-    const resources = await ResourceModel.find({})
-      .sort({ createdAt: -1 }) // Sort by creation date, newest first
-      .select("title description imageUrl category timeToRead tags"); // Select only necessary fields for list view
-    
-    return { success: true, data: resources };
-  } catch (error: any) {
-    console.error("Error fetching resources:", error);
-    return { success: false, error: error.message || "Failed to fetch resources" };
-  }
+import Resource from "../../database/models/resource";
+import { route, field, identifier, check } from "../auth";
+import { imageData } from "./account";
+function list(v: unknown) {
+  check(Array.isArray(v) && v.length <= 40);
+  return v.map((item) => field(item, 300));
 }
-
-export async function getResourceById(resourceId: string) {
-  try {
-    await connectToDatabase();
-    
-    const resource = await ResourceModel.findById(resourceId);
-    
-    if (!resource) {
-      return { success: false, error: "Resource not found" };
-    }
-    
-    return { success: true, data: resource };
-  } catch (error: any) {
-    console.error("Error fetching resource by ID:", error);
-    return { success: false, error: error.message || "Failed to fetch resource" };
-  }
-}
-
-export async function getResourcesByCategory(category: string) {
-  try {
-    await connectToDatabase();
-    
-    const resources = await ResourceModel.find({ category })
-      .sort({ createdAt: -1 })
-      .select("title description imageUrl category timeToRead tags");
-    
-    return { success: true, data: resources };
-  } catch (error: any) {
-    console.error("Error fetching resources by category:", error);
-    return { success: false, error: error.message || "Failed to fetch resources by category" };
-  }
-}
-
-export async function getResourcesByTags(tags: string[]) {
-  try {
-    await connectToDatabase();
-    
-    const resources = await ResourceModel.find({ tags: { $in: tags } })
-      .sort({ createdAt: -1 })
-      .select("title description imageUrl category timeToRead tags");
-    
-    return { success: true, data: resources };
-  } catch (error: any) {
-    console.error("Error fetching resources by tags:", error);
-    return { success: false, error: error.message || "Failed to fetch resources by tags" };
-  }
-}
-
-export async function addResource(resourceData: any, imageBuffer?: Buffer, imageType?: string) {
-  try {
-    await connectToDatabase();
-    
-    // If image buffer is provided, convert to data URL
-    if (imageBuffer && imageType) {
-      resourceData.imageUrl = `data:${imageType};base64,${Buffer.from(imageBuffer).toString("base64")}`;
-    }
-    
-    const newResource = new ResourceModel(resourceData);
-    await newResource.save();
-    
-    return { success: true, data: newResource, message: "Resource added successfully" };
-  } catch (error: any) {
-    console.error("Error adding resource:", error);
-    return { success: false, error: error.message || "Failed to add resource" };
-  }
-}
-
-export async function updateResourceImage(
-  resourceId: string,
-  buffer: Buffer,
-  type: string
-) {
-  try {
-    await connectToDatabase();
-    
-    const resource = await ResourceModel.findById(resourceId);
-    if (!resource) {
-      throw new Error("Resource not found");
-    }
-    
-    // Convert buffer to base64 and create a data URL
-    resource.imageUrl = `data:${type};base64,${Buffer.from(buffer).toString("base64")}`;
-    await resource.save();
-    
-    return { success: true, url: resource.imageUrl };
-  } catch (error: any) {
-    console.error("Error updating resource image:", error);
-    return { success: false, error: error.message || "Failed to update resource image" };
-  }
-}
-
-export async function toggleBookmark(resourceId: string, userId: string) {
-  try {
-    await connectToDatabase();
-    
-    const resource = await ResourceModel.findById(resourceId);
-    
-    if (!resource) {
-      return { success: false, error: "Resource not found" };
-    }
-    
-    // Check if bookmarkedBy exists, if not initialize it as an empty array
-    if (!resource.bookmarkedBy) {
-      resource.bookmarkedBy = [];
-    }
-    
-    // Check if the user has already bookmarked this resource
-    const isBookmarked = resource.bookmarkedBy.includes(userId);
-    
-    if (isBookmarked) {
-      // Remove user from bookmarkedBy array
-      await ResourceModel.findByIdAndUpdate(resourceId, {
-        $pull: { bookmarkedBy: userId }
+export function resources(action: string) {
+  return route(async (b, u) => {
+    if (action === "add") {
+      const description = field(b.description, 40000);
+      check(Array.isArray(b.sections) && b.sections.length <= 30);
+      const sections = b.sections.map((s) => ({
+        heading: field(s.heading),
+        description: field(s.description, 12000, true),
+        list: list(s.list || []),
+      }));
+      const words = [description, ...sections.map((s) => s.description)]
+        .join(" ")
+        .split(/\s+/).length;
+      const doc = await Resource.create({
+        author: u.id,
+        title: field(b.title, 200),
+        description,
+        sections,
+        source: field(b.source, 200),
+        category: field(b.category),
+        timeToRead: Math.ceil(words / 220) + " min read",
+        tags: list(b.tags || []),
+        imageUrl: b.image ? imageData(b.image) : undefined,
       });
-      
-      return { 
-        success: true, 
-        message: "Resource unbookmarked successfully",
-        isBookmarked: false
-      };
-    } else {
-      // Add user to bookmarkedBy array
-      await ResourceModel.findByIdAndUpdate(resourceId, {
-        $addToSet: { bookmarkedBy: userId }
-      });
-      
-      return { 
-        success: true, 
-        message: "Resource bookmarked successfully",
-        isBookmarked: true
-      };
+      return { id: doc.id };
     }
-  } catch (error: any) {
-    console.error("Error toggling bookmark:", error);
-    return { 
-      success: false, 
-      error: error.message || "Failed to toggle bookmark status" 
-    };
-  }
-}
-
-export async function getBookmarkStatus(resourceId: string, userId: string) {
-  try {
-    await connectToDatabase();
-    
-    const resource = await ResourceModel.findById(resourceId);
-    console.log("Resource:", resource);
-    
-    if (!resource) {
-      return { success: false, error: "Resource not found" };
+    const all = action === "get";
+    const id = all ? undefined : identifier(b.resourceId);
+    if (action === "upload-image") {
+      check(
+        (
+          await Resource.updateOne(
+            { _id: id, author: u.id },
+            { $set: { imageUrl: imageData(b.image) } },
+          )
+        ).matchedCount,
+        "Unable to update image.",
+        403,
+      );
+      return;
     }
-    
-    // Check if bookmarkedBy exists, if not initialize it as an empty array
-    if (!resource.bookmarkedBy) {
-      resource.bookmarkedBy = [];
+    if (action === "bookmark" && typeof b.saved === "boolean") {
+      check(
+        (
+          await Resource.updateOne(
+            { _id: id },
+            b.saved
+              ? { $addToSet: { bookmarkedBy: u.id } }
+              : { $pull: { bookmarkedBy: u.id } },
+          )
+        ).matchedCount,
+      );
+      return;
     }
-    
-    console.log("BookmarkedBy:", resource.bookmarkedBy);
-    // Use includes() to check if userId exists in the array instead of push()
-    const isBookmarked = resource.bookmarkedBy.includes(userId);
-    console.log("Is Bookmarked:", isBookmarked);
-    
-    return { success: true, isBookmarked };
-  } catch (error: any) {
-    console.error("Error checking bookmark status:", error);
-    return { 
-      success: false, 
-      error: error.message || "Failed to check bookmark status" 
-    };
-  }
-}
-
-export async function getUserBookmarkedResources(userId: string) {
-  try {
-    await connectToDatabase();
-    
-    const bookmarkedResources = await ResourceModel.find({ 
-      bookmarkedBy: userId 
-    })
-    .sort({ createdAt: -1 })
-    .select("title description imageUrl category timeToRead tags");
-    
-    return { success: true, data: bookmarkedResources };
-  } catch (error: any) {
-    console.error("Error fetching bookmarked resources:", error);
-    return { 
-      success: false, 
-      error: error.message || "Failed to fetch bookmarked resources" 
-    };
-  }
+    const docs = await Resource.find(all ? {} : { _id: id })
+      .select(all ? "-imageUrl -sections -relatedArticles -description" : "")
+      .sort({ createdAt: -1 })
+      .lean();
+    const result = docs.map(({ bookmarkedBy, author, ...r }) => ({
+      ...r,
+      saved: bookmarkedBy?.includes(u.id) || false,
+      own: author === u.id,
+    }));
+    if (all) return result;
+    check(result.length, "This article is unavailable.", 404);
+    return result[0];
+  });
 }

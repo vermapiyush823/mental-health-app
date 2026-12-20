@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revibe · Stillwater design preview</title>
+<style>
+:root{--page:#f6f5ed;--paper:#fffef9;--ink:#163934;--muted:#506760;--accent:#156253;--on:#fffef9;--wash:#dfede3;--edge:#d3dfd5;--line:#6a8178;--sun:#ffc078;--hill:#99c3ab;--focus:#964520}
+.dark{color-scheme:dark;--page:#102322;--paper:#19302e;--ink:#eff6ed;--muted:#b1c8bf;--accent:#99dfc6;--on:#10372e;--wash:#23433e;--edge:#34544c;--line:#8ba99e;--sun:#f6c687;--hill:#39685c;--focus:#ffc487}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main,header{width:min(1120px,92%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:1px solid var(--edge)}strong,h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.035em;margin:0}strong{font-size:34px}h1{font-size:clamp(36px,5vw,58px);max-width:58%;margin:14px 0 24px}h2{font-size:28px}
+small,p,footer{color:var(--muted)}small{font-size:14px}button{font:inherit;font-weight:600;min-height:46px;color:var(--accent);border:1px solid var(--line);background:var(--paper);padding:9px 18px;border-radius:14px;cursor:pointer}
+button:hover{box-shadow:0 0 0 1px var(--accent)}:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.hero{margin:32px 0 22px;padding:clamp(24px,4vw,52px);isolation:isolate;background:var(--wash);position:relative;overflow:hidden;border-radius:28px}
+.hero svg{position:absolute;bottom:0;right:0;width:44%;z-index:-1}
+.primary,[aria-pressed=true]{color:var(--on);background:var(--accent);border-color:transparent}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:22px}
+article,dialog{border:1px solid var(--edge);padding:28px;background:var(--paper);border-radius:22px;color:var(--ink);min-width:0}
+.chart{display:flex;gap:6px;margin:22px 0 0}.chart div{flex:1;display:grid;justify-items:center;gap:6px;color:var(--muted);font-size:14px}
+.track{height:112px;width:min(70%,32px);border-radius:10px;background:var(--wash);display:flex;align-items:end;overflow:hidden}
+i{background:var(--accent);width:100%;border-radius:10px}
+label{display:flex;gap:12px;align-items:center;min-height:56px;border-bottom:1px solid var(--edge);cursor:pointer}input{accent-color:var(--accent);width:22px;height:22px}input:checked+span{text-decoration:line-through;color:var(--muted)}
+footer{padding:28px 0;font-size:14px}dialog{max-width:min(92%,580px)}dialog::backdrop{background:#091d1c99}
+#choices{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}button:disabled{opacity:.55;cursor:default}
+@media(max-width:850px){.hero svg{width:36%}h1{max-width:60%}.grid{grid-template-columns:1fr}}
+@media(max-width:620px){header small{display:none}.hero{padding-bottom:110px;margin-top:18px}.hero svg{width:190px}h1{max-width:none}article{padding:20px}.row{flex-wrap:wrap}header button{font-size:14px;padding:8px 12px}}
+</style>
+<header><strong>Revibe</strong><small>Stillwater &nbsp; / &nbsp; Dashboard concept</small><button id="theme">Use dark theme</button></header>
+<main>
+<section class="hero">
+<svg viewBox="0 0 480 300" aria-hidden="true">
+<circle cx="301" cy="115" r="70" fill="var(--sun)"/>
+<path d="M0 246Q94 98 215 155T480 64V300H0" fill="var(--hill)"/>
+<path d="M0 300Q152 191 252 201T480 119V300" fill="#286558"/>
+<path d="M121 300Q404 249 226 221Q191 210 272 203Q235 211 289 218Q485 244 325 300" fill="#acdccc"/>
+<path d="M345 300Q395 235 480 224V300" fill="#143f38"/>
+<path d="M122 83q12 -4 19 7q2 -11 16 -14M166 55q9 -2 14 5q3 -9 12 -10" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+</svg>
+<small>Sunday, 20 December</small><h1 aria-live="polite" id="title">How are you feeling today?</h1><button class="primary" id="open">Check in today</button>
+</section>
+<div class="grid">
+<article><div class="row"><h2>Your week</h2><small id="count"></small></div>
+<p>Self-reported mood · 1 (very low) to 5 (great)</p>
+<div class="chart" id="week"></div><small>— &nbsp; No entry</small></article>
+<article><h2>Small steps</h2><p id="progress" aria-live="polite"></p>
+<label><input type="checkbox" checked><span>Water the plants</span></label>
+<label><input type="checkbox"><span>Walk outside for ten minutes</span></label>
+<label><input type="checkbox"><span>Call a friend</span></label></article>
+</div>
+<footer>Interactive design preview · Sample week · Changes stay on this page and reset on reload.</footer>
+</main>
+<dialog aria-labelledby="question"><h2 id="question">How do you feel right now?</h2>
+<div id="choices"></div><div class="row"><button id="cancel">Cancel</button><button class="primary" id="save" disabled>Save mood</button></div></dialog>
+<script>
+const el=id=>document.getElementById(id), modal=document.querySelector('dialog')
+el('theme').onclick=()=>{el('theme').textContent=document.documentElement.classList.toggle('dark')?'Use light theme':'Use dark theme'}
+const scores=[3,4,null,2,4,3,null], labels=['Very low','Low','Okay','Good','Great']
+function chart(){
+ el('count').textContent=scores.filter(Boolean).length+' of 7 days recorded'
+ el('week').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((day,n)=>{
+ const s=scores[n]
+ return '<div><b>'+ (s||'—')+'</b><span class="track"><i style="height:'+s*20+'%"></i></span>'+day+'</div>'
+ }).join('')
+}
+chart()
+const goals=[...document.querySelectorAll('input')]
+function progress(){el('progress').textContent=goals.filter(g=>g.checked).length+' of 3 completed today'}
+goals.forEach(g=>g.onchange=progress)
+progress()
+let selected
+function select(value){
+ selected=value
+ el('save').disabled=!value
+ Array.from(el('choices').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i+1===value)))
+}
+labels.forEach((label,i)=>{
+ const b=document.createElement('button')
+ b.textContent=label
+ b.onclick=()=>select(i+1)
+ el('choices').append(b)
+})
+el('open').onclick=()=>{select(scores[6]);modal.showModal()}
+el('cancel').onclick=()=>modal.close()
+el('save').onclick=()=>{
+ scores[6]=selected
+ chart()
+ el('title').textContent='Today you chose “'+labels[selected-1]+'”'
+ el('open').textContent='Edit check-in'
+ modal.close()
+}
+</script>
+</html>

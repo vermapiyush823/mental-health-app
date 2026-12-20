@@ -26,6 +26,8 @@ interface Resource {
 
 const resourceSchema = new mongoose.Schema(
   {
+    source: String,
+    author: String,
     title: {
       type: String,
       required: [true, "Title is required"],
@@ -36,7 +38,6 @@ const resourceSchema = new mongoose.Schema(
     },
     imageUrl: {
       type: String,
-      required: [true, "Image URL is required"],
     },
     sections: [
       {
@@ -103,8 +104,10 @@ const resourceSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
-const ResourceModel = mongoose.models.Resource || mongoose.model<Resource>("Resource", resourceSchema);
+const ResourceModel =
+  mongoose.models.Resource ||
+  mongoose.model<Resource>("Resource", resourceSchema);
 export default ResourceModel;
